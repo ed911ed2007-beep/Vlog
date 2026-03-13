@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edward Vlog Notes</title>
+    <meta name="description" content="每週一篇的旅行與內容創作部落格，聚焦澳門旅行、電影反思與 Vlog 工作流。">
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell">
+            <a class="brand" href="index.html">
+                <strong>Edward Vlog Notes</strong>
+                <span>Travel, writing, weekly publishing</span>
+            </a>
+            <nav class="site-nav">
+                <a href="#posts">文章</a>
+                <a href="#workflow">週更流程</a>
+                <a href="#launch">上線方式</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="shell">
+        <section class="hero">
+            <div>
+                <div class="eyebrow">Weekly blog system</div>
+                <h1>一個真的能穩定週更的<br>個人部落格</h1>
+                <p>這個站點設計成適合 Cloudflare Pages 直接上線的靜態網站。流程很單純：每週完成一篇文章，新增一個 HTML 頁面，推到 GitHub，就自動部署。</p>
+            </div>
+            <aside class="hero-panel">
+                <div class="eyebrow">Current rhythm</div>
+                <div class="stat">
+                    <strong>發布頻率</strong>
+                    每週五固定一篇
+                </div>
+                <div class="stat">
+                    <strong>站點型態</strong>
+                    靜態網站，低維護，適合個人經營
+                </div>
+                <div class="stat">
+                    <strong>建議平台</strong>
+                    Cloudflare Pages + GitHub
+                </div>
+            </aside>
+        </section>
+
+        <section class="section" id="posts">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">最新文章</h2>
+                    <p class="section-copy">先讓站點有內容，再談流量。這兩篇就是目前可以直接掛上線的核心內容。</p>
+                </div>
+            </div>
+            <div class="posts-grid">
+                <article class="post-card">
+                    <span class="pill">旅行</span>
+                    <h3>澳門路環一日小旅行</h3>
+                    <p>把交通、美食和散步路線整理成一條不繞路的玩法，適合第一次安排澳門自由行的人直接照走。</p>
+                    <div class="card-meta">2026-03-13 · 澳門路環</div>
+                    <p></p>
+                    <a class="card-link" href="posts/macau-coloane-day-trip.html">閱讀文章</a>
+                </article>
+                <article class="post-card">
+                    <span class="pill">影評</span>
+                    <h3>《鐘點戰 In Time》影評</h3>
+                    <p>當時間變成貨幣，電影真正刺中的不是科幻設定，而是我們每天如何被時間分配。</p>
+                    <div class="card-meta">2026-02-10 · IN Time 影評</div>
+                    <p></p>
+                    <a class="card-link" href="posts/in-time-review.html">閱讀文章</a>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" id="workflow">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">維持一週一篇的方式</h2>
+                    <p class="section-copy">重點不是做一個複雜 CMS，而是讓每週固定有一個最小可交付流程。你現在這個專案已經接近了，只要把最後一段發布流程固定化。</p>
+                </div>
+            </div>
+            <div class="workflow">
+                <div class="workflow-step">
+                    <strong>週一選題</strong>
+                    <p>從題材池選 1 題，確認主題、關鍵字、單一結論。</p>
+                </div>
+                <div class="workflow-step">
+                    <strong>週二寫草稿</strong>
+                    <p>先完成 60%，不要卡在排版。內容優先，格式後補。</p>
+                </div>
+                <div class="workflow-step">
+                    <strong>週四轉頁面</strong>
+                    <p>把本週文章複製成一個新的 HTML 頁面，加進首頁清單。</p>
+                </div>
+                <div class="workflow-step">
+                    <strong>週五發布</strong>
+                    <p>推到 GitHub，Cloudflare Pages 自動部署，社群同步導流。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="launch">
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">上線方式</h2>
+                    <p class="section-copy">這個 `site/` 目錄就是部署根目錄。Cloudflare Pages 不需要 build command，直接指定資料夾即可。</p>
+                </div>
+            </div>
+            <div class="note-box">
+                建議部署設定：Repository 連到 GitHub，Framework preset 選 None，Build command 留空，Output directory 設成 <code>site</code>。
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="shell footer-grid">
+            <div>
+                <strong>Edward Vlog Notes</strong>
+                <div class="footer-note">Static blog for consistent weekly publishing.</div>
+            </div>
+            <div class="footer-note">Last updated: 2026-03-12</div>
+        </div>
+    </footer>
+</body>
+</html>
