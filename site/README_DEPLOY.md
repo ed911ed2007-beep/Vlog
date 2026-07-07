@@ -1,27 +1,50 @@
-# Cloudflare Pages 上線說明
+# Cloudflare Workers 上線說明
 
-## 部署根目錄
-- `site/`
+## 部署目標
 
-## 建議設定
-- Provider: GitHub
-- Framework preset: `None`
-- Build command: 留空
-- Output directory: `site`
+- Worker：`proud-shadow-6cf0`
+- 公開網址：`https://proud-shadow-6cf0.ed911ed2007.workers.dev/`
+- 靜態網站目錄：`site/`
+- Wrangler 設定：`wrangler.jsonc`
 
-## 上線步驟
-1. 把 `D:\Edward的資料夾\h.EMBA\homework\Vlog` 放進 GitHub repository。
-2. 到 Cloudflare Pages 建立新專案並連上該 repo。
-3. 部署設定填入上面的值。
-4. 第一次部署成功後，綁定自己的網域。
+## GitHub + Cloudflare Git 整合
+
+目前這台機器的 npm registry 連線不穩，直接用 `npx wrangler deploy` 會卡在下載 Wrangler。建議改用 Cloudflare Workers Git integration：
+
+1. 將本專案 push 到 GitHub repository。
+2. 到 Cloudflare Dashboard 的 Workers & Pages。
+3. 開啟既有 Worker：`proud-shadow-6cf0`。
+4. 進入 Settings -> Builds。
+5. 選擇 Connect，連接 GitHub repository。
+6. Build/deploy 設定使用 repo 根目錄的 `wrangler.jsonc`。
+7. 後續 push 到 GitHub 後，Cloudflare 會自動 build 並部署到既有 Worker。
+
+## Wrangler 設定重點
+
+`wrangler.jsonc` 必須保留：
+
+```jsonc
+{
+  "name": "proud-shadow-6cf0",
+  "compatibility_date": "2026-07-07",
+  "assets": {
+    "directory": "./site"
+  }
+}
+```
+
+Cloudflare Workers Git integration 要求 Dashboard 裡的 Worker 名稱與 Wrangler 設定檔的 `name` 一致，否則 build 會失敗。
 
 ## 維持一週一篇
-1. 週一從 `部落客專案管理\05_題材庫\題材池.md` 選題。
-2. 週二到週四完成 `部落客專案管理\02_每週流程\本週草稿` 的文章。
-3. 發布前把草稿整理成 `site/posts/` 下的一個新 HTML 頁面。
-4. 在 `site/index.html` 新增一張文章卡片。
-5. Push 到 GitHub，Cloudflare Pages 會自動重新部署。
+
+1. 週一從 `部落客專案管理/05_題材庫/題材池.md` 選題。
+2. 週二到週四完成 `部落客專案管理/02_每週流程/本週草稿` 的文章。
+3. 發布前把草稿整理成 `site/posts/` 下的新 HTML 頁面。
+4. 在 `site/index.html` 新增文章卡片。
+5. Push 到 GitHub，自動觸發 Cloudflare Workers build。
 
 ## 下一步
-- 把 `post_2026-03-20.md` 寫成第二篇工作流文章。
-- 之後如果文章數量變多，再補搜尋、分類和 RSS。
+
+- 登入 GitHub CLI 或提供 GitHub repository URL。
+- Push `main` 到 GitHub。
+- 在 Cloudflare 既有 Worker 的 Builds 頁面連接該 repo。

@@ -9,3 +9,10 @@ node_modules/
 dist/
 coverage/
 
+# 備份與大型媒體檔案
+backup/
+*.zip
+*.m4a
+*.mp4
+*.mp3
+

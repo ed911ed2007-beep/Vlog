@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>量化回測系統的兩個隱藏坑：虛高的報酬率與一顆老鼠屎壞一鍋粥</title>
+    <meta name="description" content="自己寫量化回測系統時，最容易忽略的不是策略邏輯，而是交易成本建模和批次資料抓取的容錯設計。這篇整理我在台股量化平台上實際踩過、修過的兩個坑，附完整程式碼。">
+    <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell">
+            <a class="brand" href="../index.html">
+                <strong>Edward Vlog Notes</strong>
+                <span>Travel, writing, weekly publishing</span>
+            </a>
+            <nav class="site-nav">
+                <a href="../index.html#posts">回文章列表</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="shell post-layout">
+        <article class="post-body">
+            <div class="eyebrow">技術專欄</div>
+            <h1>量化回測系統的兩個隱藏坑：虛高的報酬率與一顆老鼠屎壞一鍋粥</h1>
+            <div class="meta">2026-07-03 · 關鍵字：量化回測、交易成本建模、API 批次重試</div>
+
+            <p>自己動手寫一套台股量化回測系統之後，我發現真正容易出包的地方，往往不是策略本身夠不夠聰明，而是兩個很容易被忽略的「工程細節」：回測算出來的報酬率有沒有騙人，以及批次抓資料時，一支股票的 API 失敗會不會把整批資料都拖垮。這篇整理我在自己專案裡實際遇到、也實際修掉的兩個坑，附上程式碼，給同樣在寫回測系統或呼叫外部 API 的人參考。</p>
+
+            <h2>坑一：沒算交易成本的回測，報酬率永遠是假的</h2>
+            <p>最常見的錯誤，是回測程式只算「買進賣出的價差」，卻完全沒扣手續費和交易稅。這在低頻策略（例如每季換股一次）影響不大，但只要換手頻率一拉高，回測出來的年化報酬率（CAGR）會被嚴重高估——因為現實中每次換股都要付錢，回測卻假裝這些交易是免費的。</p>
+            <p>台股的成本結構其實不複雜：買進和賣出都要付手續費（一般 0.1425%），賣出時還要多付一筆證券交易稅（0.3%）。差別在於「稅只在賣出時收，手續費買賣都要收」，如果回測程式沒有分開處理買進和賣出的成本，算出來的數字一樣會失真。</p>
+
+            <h2>方法：把換手成本掛在 rebalance 那一刻</h2>
+            <p>做法是在每次調整持股（rebalance）時，比較「這次的持股集合」和「上次的持股集合」，算出誰被賣掉、誰是新買進，再依照等權重換算成本佔比：</p>
+            <pre><code>new_set = set(holdings)
+old_set = set(prev_holdings) if prev_holdings else set()
+sold = old_set - new_set
+bought = new_set - old_set
+weight = 1.0 / top_n
+
+turnover_cost = (
+    weight * len(sold) * (commission_rate + tax_rate)
+    + weight * len(bought) * commission_rate
+)</code></pre>
+            <p>賣掉的部位要付「手續費 + 交易稅」，新買進的部位只付「手續費」，這個 cost 會在計算當期報酬率時直接扣掉。持股沒變動的日子，`turnover_cost` 是 0，完全不影響原本的計算邏輯——這一點很重要，代表你可以把成本參數設成 0，驗證新程式碼跟舊行為一致，再放心把預設值改成真實成本。</p>
+            <p>驗證這種改動有一個很划算的測試寫法：同一份資料，分別用「有成本」和「無成本」跑一次回測，斷言「有成本的 CAGR 一定 ≤ 無成本的 CAGR」。你不需要算出精確的期望數字，只需要證明「成本只會拖累報酬，不會神奇地讓報酬變好」，這個方向性斷言比硬湊一個數字更穩定，也更不容易因為資料一換就測試失敗。</p>
+
+            <h2>坑二：批次抓資料，一顆老鼠屎壞一鍋粥</h2>
+            <p>第二個坑更貼近一般後端工程：批次呼叫外部 API 抓取多檔股票資料時，如果程式寫成「一個 for 迴圈，任何一支失敗就直接拋例外」，代表你只要抓 50 檔股票、其中 1 檔剛好遇到暫時性的網路問題或 API 限流，整批 50 檔資料就全部抓不到。這種寫法在測試環境很難發現，因為測試資料通常很乾淨、API 也很穩定，直到上線跑一段時間，才會發現「昨天的資料怎麼是空的」。</p>
+
+            <h2>方法：per-symbol 重試 + 記錄後跳過，而不是整批中止</h2>
+            <p>解法是把重試的粒度縮小到「單一 symbol」，而不是整個批次。每支股票各自最多重試幾次，重試失敗就記一筆 warning、跳過這支，繼續抓下一支：</p>
+            <pre><code>for stock_id in stock_ids:
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            frames.append(fetch_price(stock_id, ...))
+            break
+        except (RequestException, ValueError) as exc:
+            logger.warning("fetch failed for %s, attempt %d/%d: %s",
+                            stock_id, attempt, MAX_RETRIES, exc)
+            if attempt < MAX_RETRIES:
+                time.sleep(0.5)
+    else:
+        logger.warning("skipping %s after %d failed attempts",
+                        stock_id, MAX_RETRIES)</code></pre>
+            <p>這裡的關鍵是 Python 的 `for...else`：只要迴圈中有一次 `break`（代表成功），`else` 區塊就不會執行；只有重試全部用盡、迴圈正常跑完，才會進到 `else` 記錄「這支放棄了」。比起在迴圈外面另外加一個布林旗標判斷成功與否，這個寫法更精簡，也更不容易漏掉某個分支忘記記 log。</p>
+            <p>測試這種邏輯時，不要真的打外部 API——用 monkeypatch 把底層抓取函式換成假的，讓它照你要的劇本失敗或成功（例如「這支股票第一次失敗、第二次成功」「這支股票永遠失敗」），這樣測試跑起來又快又穩定，也不會因為外部服務不穩就讓 CI 一起遭殃。</p>
+
+            <h2>兩個坑背後同一個道理</h2>
+            <p>回頭看這兩個問題，其實是同一種思維：程式碼在「理想情況」下能動，不代表它在「現實情況」下是對的。回測沒扣成本，在乾淨的歷史資料上跑起來完全正常，數字甚至很好看，只是那個好看的數字是假的。批次抓資料沒有容錯，在網路穩定的開發環境裡也完全不會出事，直到上線遇到一次瞬斷才會爆炸。這兩種坑的共同點是：不寫測試去逼自己面對「有成本」「會失敗」的情境，就永遠不會發現程式碼原本一直是錯的。</p>
+
+            <div class="note-box">
+                如果你也在寫量化回測或任何需要批次呼叫外部 API 的系統，這兩個模式（換手成本扣除、per-symbol 重試 + 跳過）都可以直接搬過去用，重點是先確認你的測試有沒有涵蓋「有成本」和「會失敗」這兩種情境。
+            </div>
+        </article>
+
+        <aside class="post-side">
+            <section>
+                <strong>文章資訊</strong>
+                <div>類型：技術專欄</div>
+                <div>發布：2026-07-03</div>
+                <div>CTA：留言你踩過的回測坑</div>
+            </section>
+            <section>
+                <strong>延伸閱讀</strong>
+                <div>上班族也能完成的短影片流程</div>
+                <div>Agent 協作開發流程整理（下一篇）</div>
+            </section>
+        </aside>
+    </main>
+
+    <footer class="footer">
+        <div class="shell footer-grid">
+            <div>
+                <strong>Edward Vlog Notes</strong>
+                <div class="footer-note">Travel, writing, weekly publishing.</div>
+            </div>
+            <div class="footer-note">© 2026 Edward Vlog Notes</div>
+        </div>
+    </footer>
+</body>
+</html>
