@@ -19,6 +19,39 @@
 6. Build/deploy 設定使用 repo 根目錄的 `wrangler.jsonc`。
 7. 後續 push 到 GitHub 後，Cloudflare 會自動 build 並部署到既有 Worker。
 
+### Builds 設定欄位
+
+請確認 Cloudflare Dashboard 的 Builds 設定不要把 commit 訊息填到 Build command。
+
+正確設定：
+
+```text
+Repository: ed911ed2007-beep/Vlog
+Branch: main
+Root directory: /
+Build command: 留空
+Deploy command: 留空或使用 Cloudflare 預設
+Wrangler config path: wrangler.jsonc
+```
+
+如果 Cloudflare 介面強制要求 Build command，使用 no-op：
+
+```sh
+true
+```
+
+錯誤範例：
+
+```text
+Build command: cdc5b13 Publish Vlog site for Cloudflare Workers
+```
+
+這會讓 Cloudflare 執行 `cdc5b13`，並出現：
+
+```text
+/bin/sh: 1: cdc5b13: not found
+```
+
 ## Wrangler 設定重點
 
 `wrangler.jsonc` 必須保留：
