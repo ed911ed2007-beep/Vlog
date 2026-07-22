@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>營造業 IT 本週該先查什麼？從瀏覽器、VPN 到 BPM 管理帳號</title>
+    <meta name="description" content="把營造業 IT 週報整理成可執行的檢查清單：工地網路設備、瀏覽器更新、BPM/ERP 管理帳號、供應商資安能力，以及 AI PoC 的低風險切入方式。">
+    <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell">
+            <a class="brand" href="../index.html">
+                <strong>Edward Vlog Notes</strong>
+                <span>Travel, workflow, IT notes</span>
+            </a>
+            <nav class="site-nav">
+                <a href="../index.html#posts">回文章列表</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="shell post-layout">
+        <article class="post-body">
+            <div class="eyebrow">營造業 IT 每週觀察</div>
+            <h1>營造業 IT 本週該先查什麼？從瀏覽器、VPN 到 BPM 管理帳號</h1>
+            <div class="meta">2026-07-22 · 關鍵字：營造業 IT、資安盤點、BPM、AI PoC</div>
+
+            <p>如果只看新聞標題，資安漏洞、瀏覽器更新、雲端服務公告，常常像是一串離自己很遠的事件。但放到營造業現場來看，事情就不一樣了。總公司、工地、外包廠商、監造單位、行動裝置、VPN、NAS、BPM、ERP 其實每天都串在一起；其中任何一個入口鬆掉，都可能影響工程文件、估驗資料、人事附件或內部表單流程。</p>
+
+            <p>所以這週我不想把重點放在「又有哪些新系統可以導入」，而是先回到一個比較務實的問題：資訊人員本週應該先查什麼？我的答案是三件事：邊界設備、瀏覽器與管理帳號。</p>
+
+            <h2>第一件事：工地網路設備不要放在資產清冊之外</h2>
+            <p>營造業很容易出現一種狀況：總公司的核心防火牆、VPN、伺服器都有人管，但工地現場的路由器、無線基地台、監控設備、NAS，可能是專案開始時臨時採購，或由不同單位各自處理。這些設備通常不貴，卻常常掌握網路入口、監控影像或檔案交換。</p>
+
+            <p>本週最實際的第一步，不是開會討論要不要買新資安產品，而是先把這些設備列出來。設備在哪個工地、誰管理、管理介面是否暴露在外網、韌體版本多久沒更新、是否還在用共用帳號，這些問題比想像中更關鍵。</p>
+
+            <div class="note-box">
+                最小檢查：列出工地與總公司的 VPN、SD-WAN、路由器、NAS、Wi-Fi 控制器與監控設備，確認版本、管理者帳號、外網暴露狀態。
+            </div>
+
+            <h2>第二件事：瀏覽器更新其實是 BPM 與 ERP 的入口防護</h2>
+            <p>很多內部系統都在瀏覽器裡操作。BPM 表單、ERP、HR、電子公文、檔案下載、報表系統，最後都會落到 Chrome、Edge 或其他 Chromium 瀏覽器。當瀏覽器本身有已知遭利用漏洞時，它不是單純的使用者軟體問題，而是企業內部系統入口的風險。</p>
+
+            <p>這對營造業更明顯，因為工地端常常會有比較舊的電腦、共用電腦或不常重開機的設備。若瀏覽器更新沒有被集中控管，使用者每天登入 BPM 或下載工程文件時，其實都在用一個不確定安全狀態的入口。</p>
+
+            <p>我的做法會是把瀏覽器版本檢查納入固定例行工作。不要等到出事才問誰沒更新，而是建立最低版本原則，至少讓總公司與工地常用端點都能被盤點。</p>
+
+            <h2>第三件事：BPM、ERP、HR 的管理帳號要獨立看待</h2>
+            <p>管理者帳號不能只當成「比較高權限的使用者帳號」。在 BPM、ERP、HR、文件系統裡，管理者帳號通常可以改流程、看附件、調整權限、設定表單欄位，甚至影響整個公司的資料流向。這類帳號如果被共用，或沒有 MFA、沒有登入紀錄、沒有異常提醒，風險會比一般帳號高很多。</p>
+
+            <p>最近我在處理 BPM 表單欄位控制時，感受特別明顯。表單欄位看起來只是「可不輸入」或「一定要輸入」的設定，但一旦進入批次修改，就必須非常清楚知道哪些欄位能改、哪些欄位不能碰、誰核准、如何回復。管理帳號也是同樣道理：有能力改，就必須有邊界、有紀錄、有回復計畫。</p>
+
+            <h2>AI 可以導入，但先從低風險 PoC 開始</h2>
+            <p>AI 不是不能進公司，只是不要一開始就碰最高風險的資料與流程。比較適合的起點，是操作手冊問答、表單欄位檢查、工程文件分類、教育訓練教材產生，或非機密資料的 RAG 查詢。這些場景有實際價值，也比較容易設計人工覆核。</p>
+
+            <p>真正要小心的是正式串接 BPM、ERP 或檔案伺服器以前，要先回答幾個問題：使用者權限怎麼繼承？提示注入怎麼防？日誌記什麼？資料如何遮罩？AI 回答錯了誰覆核？如果這些問題還沒有答案，就不應該急著把 AI 接到核心系統。</p>
+
+            <h2>本週檢查清單</h2>
+            <ul>
+                <li>盤點工地與總公司的路由器、VPN、NAS、Wi-Fi 與監控設備。</li>
+                <li>確認管理介面是否暴露於公網。</li>
+                <li>檢查 Chrome、Edge 與 Chromium 瀏覽器版本。</li>
+                <li>列出 BPM、ERP、HR、文件系統的管理者帳號。</li>
+                <li>確認管理者帳號是否啟用 MFA、是否有登入紀錄與異常監控。</li>
+                <li>把新採購系統的供應商資安能力列入評分項目。</li>
+                <li>AI PoC 先限定在低風險資料與人工覆核流程內。</li>
+            </ul>
+
+            <h2>結論：先把入口收好，再談導入新工具</h2>
+            <p>資訊工作最容易被新工具吸走注意力，但企業真正穩不穩，常常取決於那些不華麗的基本功。這週的重點不是買什麼，而是先確認入口在哪裡、誰能進來、版本有沒有補、管理權限有沒有被控制。</p>
+
+            <p>對營造業來說，IT 不只是辦公室裡的系統，也包含工地現場、行動設備、文件流與廠商協作。先把這些基礎盤清楚，後面不管要導入 AI、升級 BPM，或做更多內部應用，才會有比較穩的地基。</p>
+        </article>
+
+        <aside class="post-side">
+            <section>
+                <strong>文章資訊</strong>
+                <div>類型：IT 工作筆記</div>
+                <div>發布：2026-07-22</div>
+                <div>CTA：先完成本週檢查清單</div>
+            </section>
+            <section>
+                <strong>延伸閱讀</strong>
+                <div>上班族也能完成的短影片流程</div>
+                <div>量化回測系統的兩個隱藏坑</div>
+            </section>
+        </aside>
+    </main>
+
+    <footer class="footer">
+        <div class="shell footer-grid">
+            <div>
+                <strong>Edward Vlog Notes</strong>
+                <div class="footer-note">Travel, workflow, IT notes.</div>
+            </div>
+            <div class="footer-note">© 2026 Edward Vlog Notes</div>
+        </div>
+    </footer>
+</body>
+</html>

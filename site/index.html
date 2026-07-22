@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edward Vlog Notes</title>
-    <meta name="description" content="每週一篇的旅行與內容創作部落格，聚焦澳門旅行、電影反思與 Vlog 工作流。">
+    <meta name="description" content="每週一篇的旅行、內容創作與 IT 工作筆記，聚焦 Vlog 工作流、個人觀察與營造業資訊系統實務。">
     <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -12,7 +12,7 @@
         <div class="shell">
             <a class="brand" href="index.html">
                 <strong>Edward Vlog Notes</strong>
-                <span>Travel, writing, weekly publishing</span>
+                <span>Travel, workflow, IT notes</span>
             </a>
             <nav class="site-nav">
                 <a href="#posts">文章</a>
@@ -26,8 +26,8 @@
         <section class="hero">
             <div>
                 <div class="eyebrow">Weekly blog system</div>
-                <h1>一個真的能穩定週更的<br>個人部落格</h1>
-                <p>這個站點設計成適合 Cloudflare Pages 直接上線的靜態網站。流程很單純：每週完成一篇文章，新增一個 HTML 頁面，推到 GitHub，就自動部署。</p>
+                <h1>把生活觀察、內容創作<br>和 IT 工作筆記穩定寫下來</h1>
+                <p>這個站點保留旅行、影評與短影片工作流，也開始整理營造業 IT、BPM、AI 導入與個人工作方法。流程很單純：每週完成一篇文章，新增頁面，推到 GitHub，自動部署。</p>
             </div>
             <aside class="hero-panel">
                 <div class="eyebrow">Current rhythm</div>
@@ -37,11 +37,11 @@
                 </div>
                 <div class="stat">
                     <strong>站點型態</strong>
-                    靜態網站，低維護，適合個人經營
+                    靜態網站，低維護，適合週更與工作筆記累積
                 </div>
                 <div class="stat">
                     <strong>建議平台</strong>
-                    Cloudflare Pages + GitHub
+                    Cloudflare Workers + GitHub
                 </div>
             </aside>
         </section>
@@ -50,10 +50,17 @@
             <div class="section-head">
                 <div>
                     <h2 class="section-title">最新文章</h2>
-                    <p class="section-copy">先讓站點有內容，再談流量。這兩篇就是目前可以直接掛上線的核心內容。</p>
+                    <p class="section-copy">先讓站點有內容，再談流量。這裡整理旅行、影評、短影片流程與 IT 工作筆記。</p>
                 </div>
             </div>
             <div class="posts-grid">
+                <article class="post-card">
+                    <span class="pill">IT 工作筆記</span>
+                    <h3>營造業 IT 本週該先查什麼？</h3>
+                    <p>從工地網路設備、瀏覽器更新，到 BPM、ERP、HR 管理帳號，把一週 IT 風險整理成可執行檢查清單。</p>
+                    <div class="card-meta">2026-07-22 · 營造業 IT、BPM、AI PoC</div>
+                    <a class="card-link" href="posts/construction-it-weekly-risk-check.html">閱讀文章</a>
+                </article>
                 <article class="post-card">
                     <span class="pill">影評</span>
                     <h3>《綿羊偵探團》影評：一群羊比人更會查案</h3>
@@ -136,9 +143,9 @@
         <div class="shell footer-grid">
             <div>
                 <strong>Edward Vlog Notes</strong>
-                <div class="footer-note">Static blog for consistent weekly publishing.</div>
+                <div class="footer-note">Static blog for travel, workflow, and IT notes.</div>
             </div>
-            <div class="footer-note">Last updated: 2026-07-06</div>
+            <div class="footer-note">Last updated: 2026-07-22</div>
         </div>
     </footer>
 </body>
