@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NemesIIS 資安事件：Windows Server／IIS 緊急修補與入侵檢查 SOP</title>
+    <meta name="description" content="NemesIIS 與 IIS 雙漏洞緊急修補、唯讀 PowerShell、入侵調查、復原及驗收 SOP。">
+    <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell">
+            <a class="brand" href="../index.html">
+                <strong>Edward Vlog Notes</strong>
+                <span>Travel, workflow, IT notes</span>
+            </a>
+            <nav class="site-nav">
+                <a href="../index.html#posts">回文章列表</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="shell post-layout">
+        <article class="post-body">
+            <div class="eyebrow">IT 工作筆記</div>
+            <h1>NemesIIS 資安事件：Windows Server／IIS 緊急修補與入侵檢查 SOP</h1>
+            <div class="meta">2026-12-31 · 關鍵字：IIS、ASP.NET、PowerShell、資安事件應變</div>
+
+            <p>面對已遭利用的 IIS／ASP.NET 漏洞，資訊人員需要的不只是更新通知，而是一套能確認資產曝露、修補結果、入侵跡象與業務復原的流程。</p>
+            <div class="note-box"><strong>核心原則：</strong>雙漏洞分開確認修補、完整重新啟動、入侵調查與功能驗收。更新成功不代表主機未被入侵。</div>
+            <h2>1. 先確認兩項漏洞</h2>
+            <p>Microsoft 已確認兩項漏洞遭利用，並於 12 月 15 日補充 NemesIIS 蠕蟲活動。CVE-2026-142748 影響傳統 ASP.NET 所用的 .NET Framework；CVE-2026-105519 則是 IIS 漏洞，影響依應用組態而異。</p>
+            <ul><li><strong>CVE-2026-142748：</strong>2026-12-08 的 .NET Framework 安全更新。</li><li><strong>CVE-2026-105519：</strong>2026-12-10 Windows OOB 累積安全更新。</li></ul>
+            <p>兩項更新互不替代。後續更新可能已包含修補，需依實際 OS、Framework、KB 與原廠取代關係核對。安裝完成後須完整重啟伺服器，不是只做 iisreset。</p>
+            <h2>2. 分波盤點與處理</h2>
+            <ol><li><strong>P0：</strong>對外 IIS、敏感應用與關鍵系統當日優先處理。</li><li><strong>P1：</strong>其他正式 BPM、ERP、HR 等內部 Web 系統，建議 24 小時內。</li><li><strong>P2：</strong>其餘受影響的測試、開發、備援 VM，建議 48 小時內。</li></ol>
+            <p>以上為建議內部時限。若發現疑似入侵，應直接啟動事件應變，而非等候維護窗口。</p>
+            <h2>3. 先唯讀盤點，再核准變更</h2>
+            <p>於已授權主機的 PowerShell 查詢 IIS、ASP.NET 角色、系統 build 與最近啟動時間；再比對防火牆及反向代理的公開曝露。</p>
+            <pre style="overflow:auto;max-width:100%;padding:1rem;background:var(--accent-soft);border-radius:14px"><code>Get-WindowsFeature Web-Server, Web-Asp-Net, Web-Asp-Net45
+Get-CimInstance Win32_OperatingSystem |
+    Select-Object Caption, BuildNumber, LastBootUpTime
+Get-Service W3SVC -ErrorAction SilentlyContinue</code></pre>
+            <p>依官方公告核對適用 KB、驗證備份及回復能力，經核准後安裝兩項適用修補並重啟。使用更新管理平台及套件資訊驗證；Get-HotFix 不一定列出所有 .NET 更新。</p>
+            <h2>4. 入侵調查與回復</h2>
+            <p>檢查 IIS／WAF、EDR、Windows 事件、DNS 與 Proxy 記錄，關聯異常 worker 子程序、Web Shell、新增排程及可疑連線。完整 IOC 及查詢請參閱 Microsoft 的 12/15 更新。</p>
+            <p>發現疑似入侵，依事件應變程序隔離、保存證據、評估橫向移動及乾淨重建，並規劃 ASP.NET machineKey 和可能外洩的憑證輪替。不要只刪除可疑檔案或直接回復舊快照。無告警也不等於安全，尤其是歷史記錄不足時。</p>
+            <h2>5. 功能驗收與結案</h2>
+            <ul><li>BPM：登入、表單、測試簽核、附件與通知。</li><li>ERP／HR：授權、報表、API、SQL 及排程。</li><li>官網：HTTPS、登入、受保護路徑、API 與錯誤記錄。</li></ul>
+            <p>使用測試帳號與測試資料，避免正式交易。只有在修補、重啟、功能／權限測試與調查證據完成後，才可依資安及業務覆核結案。未完成項目列入例外清冊。</p>
+            <h2>完整 SOP 下載</h2>
+            <p>附件包含唯讀 PowerShell、修補證據矩陣、IOC 抽查、回復與結案 Checklist。公開版未放入任何公司的 IP、主機名稱、帳密或內部網址，也不宣稱已實際完成修補。</p>
+            <a class="button" href="nemesiis-emergency-sop.md" download="nemesiis-emergency-sop.md">下載 Markdown SOP</a>
+            <h2>參考資料</h2>
+            <p>2026-12-31 核對；最新更新與適用版本以原廠公告為準。</p>
+            <ul><li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/">Microsoft Security Blog（12/11 發布，12/15 更新）</a></li><li><a href="https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519">MSRC（12/10）：IIS OOB 更新及處置說明</a></li><li><a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748">Microsoft Security Update Guide：CVE-2026-142748</a></li><li><a href="https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519">Microsoft Security Update Guide：CVE-2026-105519</a></li><li><a href="https://www.ithome.com.tw/news/181175">iThome 事件報導</a></li></ul>
+        </article>
+
+        <aside class="post-side">
+            <section>
+                <strong>文章資訊</strong>
+                <div>類型：IT 工作筆記</div>
+                <div>發布：2026-12-31</div>
+                <div>版本：SOP v1.0</div>
+            </section>
+            <section>
+                <strong>實務附件</strong>
+                <a href="nemesiis-emergency-sop.md" download>Markdown SOP</a>
+            </section>
+            <section>
+                <strong>延伸閱讀</strong>
+                <a href="construction-it-weekly-risk-check.html">營造業 IT 本週該先查什麼？</a>
+            </section>
+        </aside>
+    </main>
+
+    <footer class="footer">
+        <div class="shell footer-grid">
+            <div>
+                <strong>Edward Vlog Notes</strong>
+                <div class="footer-note">Travel, workflow, IT notes.</div>
+            </div>
+            <div class="footer-note">© 2026 Edward Vlog Notes</div>
+        </div>
+    </footer>
+</body>
+</html>
